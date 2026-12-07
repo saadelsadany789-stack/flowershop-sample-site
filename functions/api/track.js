@@ -18,5 +18,5 @@ export async function onRequestGet({ request, env }) {
   try { list = JSON.parse((await env.SHOP_KV.get('orders')) || '[]'); } catch (e) {}
   const o = list.find((x) => String(x.no).toUpperCase() === no && digits(x.phone).slice(-8) === ph);
   if (!o) return reply({ error: 'not found' }, 404);
-  return reply({ no: o.no, status: o.status, payment: o.payment, paystatus: o.paystatus || '', total: o.total, date: o.date, time: o.time, created: o.created });
+  return reply({ no: o.no, status: o.status, payment: o.payment, paystatus: o.paystatus || '', reason: o.cancel_reason || '', total: o.total, date: o.date, time: o.time, created: o.created });
 }
