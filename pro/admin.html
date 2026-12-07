@@ -14,15 +14,16 @@ button{font-family:inherit;cursor:pointer;border:0}input,select,textarea{font-fa
 .ph{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.ph div{position:relative}.ph img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:2px solid #eee}.ph .main img{border-color:#c2185b}.ph button{position:absolute;top:2px;left:2px;background:#b71c1c;color:#fff;border-radius:50%;width:22px;height:22px;line-height:22px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2b1520;color:#fff;padding:12px 22px;border-radius:30px;display:none;z-index:20}
 #login{max-width:380px;margin:12vh auto;background:#fff;padding:24px;border-radius:16px;box-shadow:0 4px 20px #4a0d2a22;text-align:center}#login h2{margin-bottom:14px}
-.note{background:#fff3cd;color:#664d03;padding:8px 12px;border-radius:10px;font-size:.9rem;margin-bottom:12px}
+.ob{display:inline-block;background:#c2185b;color:#fff;border-radius:20px;padding:0 8px;margin-right:4px;font-size:.85rem}.oc{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 10px #4a0d2a14;margin-bottom:12px;border-right:6px solid #c2185b}.oc.s-prepared{border-color:#f9a825}.oc.s-out{border-color:#1976d2}.oc.s-delivered{border-color:#2e7d32;opacity:.75}.oc h4{display:flex;justify-content:space-between;gap:8px}.oc .it{background:#fff7f9;border-radius:8px;padding:8px;margin:8px 0;white-space:pre-wrap}.os{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.os button{padding:10px 6px;border-radius:10px;background:#fff;border:1px solid #e8c4d2;font-weight:700}.os button.on{background:#c2185b;color:#fff}.oc a{color:#c2185b;font-weight:700}.note{background:#fff3cd;color:#664d03;padding:8px 12px;border-radius:10px;font-size:.9rem;margin-bottom:12px}
 </style></head><body>
 <div id="login"><h2>🌹 لوحة تحكم المحل</h2><div class="fld"><input type="password" id="pw" placeholder="كلمة السر" autocomplete="current-password"></div><button class="btn" id="go" style="width:100%">دخول</button><p id="err" style="color:#b71c1c;margin-top:10px"></p></div>
 <div id="app" style="display:none">
 <div class="bar"><b>🌹 لوحة التحكم</b><span><button class="btn w" id="view">عرض الموقع</button> <button class="btn w" id="out">خروج</button></span></div>
 <div class="wrap">
 <div class="note">نسخة تجريبية: البيانات عينة فقط.</div>
-<div class="tabs"><button data-t="p" class="on">المنتجات</button><button data-t="c">الأقسام</button><button data-t="s">بيانات المحل</button></div>
-<div id="tp"><button class="btn" id="addp" style="width:100%;margin-bottom:12px">➕ إضافة منتج جديد</button><div id="plist"></div></div>
+<div class="tabs"><button data-t="o" class="on" id="otab">الطلبات</button><button data-t="p">المنتجات</button><button data-t="c">الأقسام</button><button data-t="s">بيانات المحل</button></div>
+<div id="to"><button class="btn w" id="osnd" style="width:100%;margin-bottom:10px">🔔 اختبار صوت التنبيه</button><div id="olist"></div></div>
+<div id="tp" style="display:none"><button class="btn" id="addp" style="width:100%;margin-bottom:12px">➕ إضافة منتج جديد</button><div id="plist"></div></div>
 <div id="tc" style="display:none"><div class="card"><div class="m"><div class="fld"><label>اسم القسم الجديد</label><input id="cn"></div></div><button class="btn" id="addc">إضافة</button></div><div id="clist"></div></div>
 <div id="ts" style="display:none"><div id="sf"></div><button class="btn" id="saves" style="width:100%">💾 حفظ</button></div>
 </div></div>
@@ -58,7 +59,8 @@ function drawPh(){$('#f_ph').innerHTML=PH.map(function(u,i){return '<div class="
 function openP(i){EI=i;var p=i>=0?D.products[i]:{name:'',category:(D.categories[0]||{}).key,price:'',old:'',desc:'',tag:'',inStock:true,images:[]};$('#pt').textContent=i>=0?'تعديل المنتج':'منتج جديد';$('#f_n').value=p.name;$('#f_p').value=p.price;$('#f_o').value=p.old||'';$('#f_d').value=p.desc||'';$('#f_t').value=p.tag||'';$('#f_s').value=p.inStock?'1':'0';$('#f_c').innerHTML=D.categories.map(function(c){return '<option value="'+esc(c.key)+'"'+(c.key==p.category?' selected':'')+'>'+esc(c.name)+'</option>'}).join('');PH=p.images.slice();drawPh();$('#pm').classList.add('on')}
 document.addEventListener('click',async function(e){var t=e.target.closest('button');if(!t)return;
 if(t.id=='go')return login();if(t.id=='out'){sessionStorage.removeItem('adm');location.reload();return}if(t.id=='view'){location.href='./';return}
-if(t.dataset.t){['p','c','s'].forEach(function(k){$('#t'+k).style.display=k==t.dataset.t?'':'none'});document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b==t)});return}
+if(t.dataset.t){['o','p','c','s'].forEach(function(k){$('#t'+k).style.display=k==t.dataset.t?'':'none'});document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b==t)});return}
+if(t.id=='osnd'){beep();return}if(t.dataset.os){var q=t.dataset.os.split('|');var r=await api('/api/orders',{method:'POST',body:JSON.stringify({id:q[0],status:q[1]})});if(r.ok){toast('تم تحديث حالة الطلب ✅');loadO()}else toast('تعذر التحديث');return}
 if(t.id=='addp')return openP(-1);if(t.id=='pcancel')return $('#pm').classList.remove('on');
 if(t.dataset.e)return openP(+t.dataset.e);
 if(t.dataset.d){if(confirm('حذف هذا المنتج نهائيًا؟')){D.products.splice(+t.dataset.d,1);draw();save('تم الحذف ✅')}return}
@@ -78,7 +80,15 @@ else if(t.dataset.cn!=null){D.categories[+t.dataset.cn].name=t.value.trim()||D.c
 else if(t.dataset.sp){toast('جارٍ رفع الصورة...');D.settings[t.dataset.sp]=await up(t.files[0],1600);draw();save('تم حفظ الصورة ✅')}
 }catch(x){toast('تعذر رفع الصورة')}});
 async function login(){PW=$('#pw').value;var r=await api('/api/login',{method:'POST'}).catch(function(){return{ok:false}});if(r.ok){sessionStorage.setItem('adm',PW);start()}else $('#err').textContent='كلمة السر غير صحيحة'}
-function start(){$('#login').style.display='none';$('#app').style.display='block';load()}
+
+var OS=[['new','جديد'],['prepared','تم التجهيز'],['out','خرج للتوصيل'],['delivered','تم التسليم']],SEEN=null,AC=null;
+function beep(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();[0,.22,.44].forEach(function(d,i){var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=i==1?1100:880;g.gain.value=.25;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+d);o.stop(AC.currentTime+d+.16)})}catch(e){}}
+function drawO(L){var n=L.filter(function(o){return o.status=='new'}).length;$('#otab').innerHTML='الطلبات'+(n?'<span class="ob">'+n+'</span>':'');document.title=(n?'('+n+') ':'')+'لوحة تحكم المحل';
+$('#olist').innerHTML=L.length?L.map(function(o){var ph=String(o.phone).replace(/[^0-9]/g,''),w=ph.replace(/^0/,'966');var d=new Date(o.created);
+return '<div class="oc s-'+esc(o.status)+'"><h4><b>'+esc(o.no||'طلب')+'</b><small>'+esc(d.toLocaleString('ar-SA'))+'</small></h4><div><b>'+esc(o.name)+'</b> · <a href="tel:'+esc(ph)+'">📞 '+esc(o.phone)+'</a> · <a href="https://wa.me/'+esc(w)+'" target="_blank" rel="noopener">واتساب</a></div><div>📍 '+esc(o.address)+'</div><div>🕘 '+esc(o.date)+' '+esc(o.time)+' · 💳 '+esc(o.payment)+'</div>'+(o.note?'<div>💌 '+esc(o.note)+'</div>':'')+'<div class="it">'+esc(String(o.items).split(' | ').join('\n'))+'</div><b>الإجمالي: '+esc(o.total)+' ر.س</b><div class="os">'+OS.map(function(x){return '<button class="'+(o.status==x[0]?'on':'')+'" data-os="'+esc(o.id)+'|'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'}).join(''):'<div class="note">لا توجد طلبات بعد. أي طلب جديد يظهر هنا تلقائيًا مع صوت تنبيه.</div>'}
+async function loadO(){try{var r=await api('/api/orders');if(!r.ok)return;var L=(await r.json()).orders||[];var ids=L.map(function(o){return o.id});if(SEEN&&L.some(function(o){return o.status=='new'&&SEEN.indexOf(o.id)<0})){beep();toast('🔔 وصل طلب جديد')}SEEN=ids;drawO(L)}catch(e){}}
+setInterval(function(){if($('#app').style.display=='block'&&!document.hidden)loadO()},15000);
+function start(){loadO();$('#login').style.display='none';$('#app').style.display='block';load()}
 $('#pw').addEventListener('keydown',function(e){if(e.key=='Enter')login()});
 if(PW)api('/api/login',{method:'POST'}).then(function(r){if(r.ok)start()}).catch(function(){});
 </script></body></html>
