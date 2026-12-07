@@ -187,7 +187,7 @@ nav .wrap{gap:10px}.brand{margin-inline-end:auto}.links{margin:0}
 <nav class="nav"><div class="wrap">
 <a class="brand" href="#top"><span>🌹</span>أريج</a>
 <div class="links" id="links">
-<a href="#shop">المتجر</a><a href="#occ">المناسبات</a><a href="#about">من نحن</a><a href="#how">كيف تطلب</a><a href="#reviews">آراء العملاء</a><a href="#faq">الأسئلة</a><a href="#contact">تواصل معنا</a>
+<a href="#shop">المتجر</a><a href="#occ">المناسبات</a><a href="#about">من نحن</a><a href="#how">كيف تطلب</a><a href="#reviews">آراء العملاء</a><a href="#faq">الأسئلة</a><a href="#" data-trk>📦 تتبع طلبي</a><a href="#contact">تواصل معنا</a>
 </div>
 <button class="ic" id="favBtn" title="المفضلة">♥<span class="badge" id="favN">0</span></button>
 <button class="ic" id="cartBtn" title="السلة">🛒<span class="badge" id="cartN">0</span></button>
@@ -314,7 +314,8 @@ window.SHOP={
  categoriesCsv:'categories.csv',
  settingsCsv:'settings.csv',     // رابط CSV للإعدادات: السوشيال، الأرقام، الصور، النصوص
  // رابط CSV للأقسام
- ordersApi:'/api/order',   // لوحة الطلبات في صفحة الإدارة
+ ordersApi:'/api/order',
+ bank:'اسم البنك: (يُضاف هنا) | اسم المستفيد: (يُضاف هنا) | الآيبان: SA00 0000 0000 0000 0000 0000 (مثال تجريبي)',   // لوحة الطلبات في صفحة الإدارة
  sheetUrl:''             // رابط Google Apps Script (/exec) لتسجيل الطلب في شيت. فارغ = غير مفعّل
 };
 </script>
@@ -378,14 +379,14 @@ function closeM(){$('#pm').classList.remove('on');$('#om').classList.remove('on'
 function checkout(){openCart(false);$('#omc').innerHTML='<button class="close" data-x>✕</button><h3>إتمام الطلب (تجريبي)</h3><p style="color:var(--mute);margin-bottom:12px">لن يتم إرسال أو دفع أي شيء في هذه العينة.</p><form id="ck"><div class="two2"><div class="fld"><label>الاسم</label><input required name="n"></div><div class="fld"><label>الجوال</label><input required name="p" inputmode="tel"></div></div><div class="fld"><label>عنوان التوصيل</label><input required name="a"></div><div class="two2"><div class="fld"><label>تاريخ التوصيل</label><input type="date" required name="d"></div><div class="fld"><label>الوقت</label><select name="t"><option>صباحًا 9-12</option><option>ظهرًا 12-4</option><option>مساءً 4-9</option></select></div></div><div class="fld"><label>رسالة بطاقة الإهداء</label><textarea rows="2" name="m"></textarea></div><div class="fld"><label>طريقة الدفع</label><select name="y"><option>عند الاستلام</option><option>تحويل بنكي</option></select></div><button class="btn" style="width:100%;justify-content:center">تأكيد الطلب التجريبي</button></form>';$('#om').classList.add('on');$('#ov').classList.add('on');var d=$('#ck [name=d]');d.min=new Date().toISOString().slice(0,10)}
 function orderText(f,t){var lines=Object.keys(cart).map(function(id){return '• '+find(id).n+' × '+cart[id]+' = '+money(find(id).p*cart[id])}).join('\n');
 return 'طلب جديد من موقع '+SHOP.name+'\n'+lines+'\nالمجموع: '+money(t.sub)+(t.disc?'\nالخصم: -'+money(t.disc):'')+'\nالتوصيل: '+money(t.fee)+'\nالإجمالي: '+money(t.tot)+'\n\nالاسم: '+f.n.value+'\nالجوال: '+f.p.value+'\nالعنوان: '+f.a.value+'\nالموعد: '+f.d.value+' ('+f.t.value+')\nالدفع: '+f.y.value+(f.m.value?'\nرسالة البطاقة: '+f.m.value:'')}
-function done(f){var t=drawCart(),txt=orderText(f,t),no='AR-'+Math.floor(1000+Math.random()*9000),live=!!(SHOP.whatsapp||SHOP.web3formsKey||SHOP.sheetUrl),st=[];
+function done(f){var t=drawCart(),txt=orderText(f,t),no='AR-'+Math.floor(100000+Math.random()*900000),live=!!(SHOP.whatsapp||SHOP.web3formsKey||SHOP.sheetUrl),st=[];
 var order={order_no:no,name:f.n.value,phone:f.p.value,address:f.a.value,date:f.d.value,time:f.t.value,payment:f.y.value,note:f.m.value,total:t.tot,items:Object.keys(cart).map(function(id){return find(id).n+' x'+cart[id]}).join(' | ')};
 var ps=[];
 if(SHOP.web3formsKey){ps.push(fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:SHOP.web3formsKey,subject:'طلب جديد '+no,from_name:SHOP.name,message:txt})}).then(function(r){return r.ok}).catch(function(){return false}).then(function(ok){st.push((ok?'✅':'⚠️')+' نسخة على الإيميل')}))}
 if(SHOP.sheetUrl){ps.push(fetch(SHOP.sheetUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(order)}).then(function(){st.push('✅ تسجيل في الشيت')}).catch(function(){st.push('⚠️ تعذر التسجيل في الشيت')}))}
 if(SHOP.ordersApi){ps.push(fetch(SHOP.ordersApi,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(order)}).then(function(r){return r.ok}).catch(function(){return false}).then(function(ok){st.push((ok?'✅':'⚠️')+' وصل الطلب للوحة المحل')}))}
 var wa=SHOP.whatsapp?'https://wa.me/'+SHOP.whatsapp+'?text='+encodeURIComponent(txt):'';
-$('#omc').innerHTML='<button class="close" data-x>✕</button><div style="text-align:center"><div style="font-size:3rem">🎉</div><h3>'+(live?'تم تجهيز طلبك':'تم استلام طلبك التجريبي')+'</h3><p style="color:var(--mute)">رقم الطلب '+no+'. '+(live?'اضغط الزر لإرسال الطلب إلى المحل عبر واتساب.':'هذه عينة: لم يُرسل شيء ولم يتم أي دفع.')+'</p></div><div class="sheet" id="sh"></div><div id="sts" style="color:var(--mute);font-size:.9rem;margin-bottom:10px"></div>'+(wa?'<a class="btn" href="'+wa+'" target="_blank" rel="noopener" style="width:100%;justify-content:center;background:#25d366;margin-bottom:8px">إرسال الطلب عبر واتساب</a>':'<p style="font-size:.85rem;color:var(--mute);margin-bottom:8px">وضع العينة: عند تفعيل رقم المحل يظهر هنا زر إرسال الطلب على واتساب، ويصل نسخة على الإيميل وفي الشيت.</p>')+'<button class="btn dark" data-x style="width:100%;justify-content:center">تم</button>';
+$('#omc').innerHTML='<button class="close" data-x>✕</button><div style="text-align:center"><div style="font-size:3rem">🎉</div><h3>'+(live?'تم تجهيز طلبك':'تم استلام طلبك التجريبي')+'</h3><p style="color:var(--mute)">رقم الطلب '+no+'. '+(live?'اضغط الزر لإرسال الطلب إلى المحل عبر واتساب.':'هذه عينة: لم يُرسل شيء ولم يتم أي دفع.')+'</p></div><div style="background:#fff0f5;border:2px dashed #c2185b;border-radius:14px;padding:12px;margin:10px 0;text-align:center"><div style="color:var(--mute);font-size:.9rem">تم استلام الطلب. رقم طلبك</div><div style="font-size:1.6rem;font-weight:900;letter-spacing:1px">'+no+'</div><div style="font-size:.85rem;color:var(--mute)">احتفظ بالرقم وتابع حالة طلبك من زر تتبع طلبي</div><button class="btn sm" data-trk="'+no+'" style="margin-top:8px">📦 تتبع طلبي</button></div>'+(/تحويل/.test(f.y.value)?'<div style="background:#fff8e1;border-radius:12px;padding:10px;margin:8px 0;font-size:.92rem;text-align:right"><b>بيانات التحويل البنكي</b><br>'+(window.__bank||SHOP.bank||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')+'<br><small>بعد التحويل يؤكد المحل استلام الدفع وتظهر حالة الدفع في صفحة التتبع.</small></div>':'')+'<div class="sheet" id="sh"></div><div id="sts" style="color:var(--mute);font-size:.9rem;margin-bottom:10px"></div>'+(wa?'<a class="btn" href="'+wa+'" target="_blank" rel="noopener" style="width:100%;justify-content:center;background:#25d366;margin-bottom:8px">إرسال الطلب عبر واتساب</a>':'<p style="font-size:.85rem;color:var(--mute);margin-bottom:8px">وضع العينة: عند تفعيل رقم المحل يظهر هنا زر إرسال الطلب على واتساب، ويصل نسخة على الإيميل وفي الشيت.</p>')+'<button class="btn dark" data-x style="width:100%;justify-content:center">تم</button>';
 $('#sh').textContent=txt;
 Promise.all(ps).then(function(){$('#sts').textContent=st.join('  ')});
 window.__lastOrder={text:txt,wa:wa,order:order};
@@ -413,8 +414,19 @@ if(t.id=='burger'){$('#links').classList.toggle('on');return}
 if(t.id=='up'){window.scrollTo({top:0,behavior:'smooth'});return}
 if(t.matches('.links a')){$('#links').classList.remove('on')}
 });
+
+var TS=[['new','تم استلام الطلب'],['prepared','تحت التجهيز'],['out','خرج للتوصيل'],['delivered','تم التسليم']];
+function openTrack(no){$('#omc').innerHTML='<button class="close" data-x>✕</button><h3>📦 تتبع طلبي</h3><p style="color:var(--mute);margin-bottom:10px">اكتب رقم الطلب ورقم الجوال الذي استخدمته عند الطلب.</p><form id="trf"><div class="fld"><label>رقم الطلب</label><input required name="no" placeholder="AR-123456" value="'+(no||'')+'"></div><div class="fld"><label>الجوال</label><input required name="p" inputmode="tel"></div><button class="btn" style="width:100%;justify-content:center">عرض الحالة</button></form><div id="trr" style="margin-top:12px"></div>';$('#om').classList.add('on');$('#ov').classList.add('on')}
+function track(f){var api=(SHOP.ordersApi||'').replace(/order$/,'track'),r=$('#trr');if(!api){r.textContent='التتبع غير مفعّل في هذه النسخة.';return}
+r.textContent='جارٍ البحث...';fetch(api+'?no='+encodeURIComponent(f.no.value.trim())+'&phone='+encodeURIComponent(f.p.value.trim())).then(function(x){return x.ok?x.json():null}).catch(function(){return null}).then(function(o){
+if(!o){r.innerHTML='<div style="background:#fdecea;color:#b71c1c;padding:10px;border-radius:10px">لم نجد طلبًا بهذه البيانات. تأكد من الرقم والجوال.</div>';return}
+var cur=0;TS.forEach(function(s,i){if(s[0]==o.status)cur=i});
+var h='<div style="text-align:center;font-weight:900;margin-bottom:8px">طلب '+o.no+' · '+o.total+' ر.س</div>'+TS.map(function(s,i){return '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;margin:4px 0;border-radius:10px;background:'+(i<=cur?'#fce4ec':'#f5f5f5')+';color:'+(i<=cur?'#880e4f':'#999')+';font-weight:'+(i==cur?'900':'600')+'"><span>'+(i<cur?'✅':i==cur?'🌸':'⚪')+'</span><span>'+s[1]+'</span></div>'}).join('');
+if(o.paystatus)h+='<div style="margin-top:10px;padding:10px;border-radius:10px;background:'+(o.paystatus=='paid'?'#e8f5e9;color:#1b5e20':'#fff8e1;color:#664d03')+';font-weight:700">💳 حالة الدفع: '+(o.paystatus=='paid'?'تم استلام الدفع':'في انتظار التحويل')+'</div>';
+h+='<div style="margin-top:8px;color:var(--mute);font-size:.85rem;text-align:center">موعد التوصيل: '+(o.date||'')+' '+(o.time||'')+'</div>';r.innerHTML=h})}
+document.addEventListener('click',function(e){var a=e.target.closest('[data-trk]');if(a){e.preventDefault();e.stopPropagation();var l=$('#links');if(l)l.classList.remove('on');openTrack(a.dataset.trk||'')}},true);
 document.addEventListener('submit',function(e){e.preventDefault();var f=e.target;
-if(f.id=='ck'){done(f)}
+if(f.id=='trf'){track(f)}else if(f.id=='ck'){done(f)}
 else if(f.id=='cform'){toast('شكرًا '+f.n.value+'، رسالتك تجريبية ولم تُرسل 🌸');f.reset()}
 else if(f.id=='nl'){toast('تم الاشتراك (تجريبي) 💌');f.reset()}});
 $('#q').addEventListener('input',render);$('#sort').addEventListener('change',render);
@@ -436,6 +448,7 @@ fetch(SHOP.settingsCsv).then(function(r){if(!r.ok)throw 0;return r.text()}).then
 var rows=csv('key,value\n'+t.replace(/^\uFEFF/,'').replace(/^key\s*,\s*value\s*\r?\n/i,'')),S={};rows.forEach(function(r){if(r.key)S[r.key.toLowerCase()]=r.value});applySettings(S)}).catch(function(){})}
 function applySettings(S){
 function g(k){return S[k]||''}
+if(g('bank_details'))window.__bank=g('bank_details');
 var bg=document.querySelectorAll('.hero .bg');['hero_1','hero_2','hero_3'].forEach(function(k,i){if(g(k)&&bg[i])bg[i].style.backgroundImage="url('"+IMG(g(k),1600)+"')"});
 var ai=document.querySelectorAll('#about .ph img');['about_photo_1','about_photo_2'].forEach(function(k,i){if(g(k)&&ai[i])ai[i].src=IMG(g(k),700)});
 if(g('about_text')){var p=document.querySelector('#about .rv p');if(p)p.textContent=g('about_text')}
