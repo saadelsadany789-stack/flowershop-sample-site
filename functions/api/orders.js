@@ -11,6 +11,13 @@ export async function onRequestPost({ request, env }) {
   if (!(await isAdmin(request, env))) return json({ error: 'unauthorized' }, 401);
   let j;
   try { j = await request.json(); } catch (e) { return json({ error: 'bad json' }, 400); }
+  if (j && j.delete === true && j.id) {
+    const all = await read(env);
+    const rest = all.filter((x) => x.id !== j.id);
+    if (rest.length === all.length) return json({ error: 'not found' }, 404);
+    await env.SHOP_KV.put('orders', JSON.stringify(rest));
+    return json({ ok: true, deleted: true });
+  }
   if (!j || (j.status && !STATUSES.includes(j.status)) || (j.paystatus && !['pending', 'paid', 'refunded'].includes(j.paystatus)) || !(j.status || j.paystatus)) return json({ error: 'bad status' }, 400);
   const list = await read(env);
   const o = list.find((x) => x.id === j.id);
