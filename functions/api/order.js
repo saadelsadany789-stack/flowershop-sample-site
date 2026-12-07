@@ -30,6 +30,9 @@ export async function onRequestPost({ request, env }) {
   list.unshift(o);
   list = list.slice(0, 300);
   await env.SHOP_KV.put('orders', JSON.stringify(list));
+  if (env.SHEET_URL) {
+    try { await fetch(env.SHEET_URL, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(o), redirect: 'follow' }); } catch (e) {}
+  }
   if (env.TG_TOKEN && env.TG_CHAT_ID) {
     const text = '🌹 طلب جديد ' + o.no + '\n' + o.name + ' - ' + o.phone + '\n' + o.address + '\n' + o.items + '\nالإجمالي: ' + o.total + ' ر.س\nالموعد: ' + o.date + ' ' + o.time + '\nالدفع: ' + o.payment + (o.note ? '\nالبطاقة: ' + o.note : '');
     try {
