@@ -23,7 +23,7 @@ export async function onRequestPost({ request, env }) {
     id: 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
     no: cut(j.order_no, 20), name: cut(j.name, 80), phone: cut(j.phone, 30), address: cut(j.address, 300),
     date: cut(j.date, 20), time: cut(j.time, 40), payment: cut(j.payment, 40), note: cut(j.note, 400),
-    total: Number(j.total) || 0, items: cut(j.items, 1200), status: 'new', created: new Date().toISOString(),
+    total: Number(j.total) || 0, items: cut(j.items, 1200), status: 'new', paystatus: /تحويل/.test(cut(j.payment, 40)) ? 'pending' : '', created: new Date().toISOString(),
   };
   let list = [];
   try { list = JSON.parse((await env.SHOP_KV.get('orders')) || '[]'); } catch (e) {}
