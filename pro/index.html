@@ -128,7 +128,7 @@ form label{font-weight:600;font-size:.92rem}
 form input,form select,form textarea{padding:11px 14px;border-radius:12px;border:1px solid #ecc6d3;background:#fffafb;width:100%}
 form input:focus,form select:focus,form textarea:focus{outline:2px solid var(--rose2);border-color:transparent}
 .two2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.map{height:160px;border-radius:16px;margin-top:14px;background:repeating-linear-gradient(45deg,#fbe4ec,#fbe4ec 14px,#fff0f4 14px,#fff0f4 28px);display:flex;align-items:center;justify-content:center;color:var(--mute);font-weight:600}
+.map{height:160px;overflow:hidden;border-radius:16px;margin-top:14px;background:repeating-linear-gradient(45deg,#fbe4ec,#fbe4ec 14px,#fff0f4 14px,#fff0f4 28px);display:flex;align-items:center;justify-content:center;color:var(--mute);font-weight:600}
 footer{background:var(--deep);color:#ffd9e5;padding:56px 0 20px}
 footer .g{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.3fr;gap:30px}
 footer h4{color:#fff;margin-bottom:10px}
@@ -274,7 +274,7 @@ nav .wrap{gap:10px}.brand{margin-inline-end:auto}.links{margin:0}
 <div class="contact rv">
 <div class="box info"><h3>بيانات التواصل</h3>
 <p>📍 <span>تبوك، (العنوان هنا)</span></p><p>📞 <span>0500000000 (رقم تجريبي)</span></p><p>✉️ <span>info@example.com</span></p><p>🕘 <span>يوميًا من 9 صباحًا حتى 11 مساءً</span></p>
-<div class="map">🗺️ خريطة الموقع (تُضاف لاحقًا)</div></div>
+<div class="map" id="mapBox">🗺️ خريطة الموقع (تُضاف لاحقًا)</div><a class="btn sm" id="mapLink" href="#" target="_blank" rel="noopener" style="display:none;margin-top:10px">📍 افتح الموقع في خرائط جوجل</a></div>
 <form class="box" id="cform"><h3>أرسل لنا رسالة</h3>
 <div class="two2"><div class="fld"><label>الاسم</label><input required name="n" placeholder="اسمك الكريم"></div><div class="fld"><label>الجوال</label><input required name="p" inputmode="tel" placeholder="05xxxxxxxx"></div></div>
 <div class="fld"><label>الموضوع</label><select name="t"><option>استفسار عن منتج</option><option>طلب خاص</option><option>طلبات الشركات</option><option>شكوى أو اقتراح</option></select></div>
@@ -314,6 +314,7 @@ window.SHOP={
  categoriesCsv:'categories.csv',
  settingsCsv:'settings.csv',     // رابط CSV للإعدادات: السوشيال، الأرقام، الصور، النصوص
  // رابط CSV للأقسام
+ map:'28.3835,36.5662',   // موقع المحل: إحداثيات أو عنوان أو رابط خرائط جوجل (مكان تجريبي وسط تبوك)
  ordersApi:'/api/order',
  bank:'اسم البنك: (يُضاف هنا) | اسم المستفيد: (يُضاف هنا) | الآيبان: SA00 0000 0000 0000 0000 0000 (مثال تجريبي)',   // لوحة الطلبات في صفحة الإدارة
  sheetUrl:''             // رابط Google Apps Script (/exec) لتسجيل الطلب في شيت. فارغ = غير مفعّل
@@ -443,12 +444,20 @@ document.addEventListener('keydown',function(e){if(e.key=='Escape'){closeM();ope
 function csv(t){var r=[],row=[],f='',q=false,i,c;t=t.replace(/^\uFEFF/,'');for(i=0;i<t.length;i++){c=t[i];if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);f='';if(row.join('')!='')r.push(row);row=[]}else f+=c}if(f!==''||row.length){row.push(f);if(row.join('')!='')r.push(row)}
 var h=(r.shift()||[]).map(function(x){return x.trim().toLowerCase()});return r.map(function(a){var o={};h.forEach(function(k,j){o[k]=(a[j]||'').trim()});return o})}
 function loadSettings(){
+if(SHOP.map)setMap(SHOP.map);
 if(!SHOP.settingsCsv)return;
 fetch(SHOP.settingsCsv).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
 var rows=csv('key,value\n'+t.replace(/^\uFEFF/,'').replace(/^key\s*,\s*value\s*\r?\n/i,'')),S={};rows.forEach(function(r){if(r.key)S[r.key.toLowerCase()]=r.value});applySettings(S)}).catch(function(){})}
+function setMap(v){v=(v||'').trim();if(!v)return;var q='',lnk='',m;
+if(/^https?:\/\//i.test(v)){lnk=v;m=v.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||v.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);if(m)q=m[1]+','+m[2];else{m=v.match(/[?&](?:q|query|ll)=([^&]+)/);if(m){try{q=decodeURIComponent(m[1].replace(/\+/g,' '))}catch(e){}}}}
+else{q=v;lnk='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v)}
+var b=document.getElementById('mapBox'),a=document.getElementById('mapLink');
+if(q&&b){b.style.height='260px';b.innerHTML='<iframe title="موقع المحل" loading="lazy" referrerpolicy="no-referrer-when-downgrade" style="border:0;width:100%;height:100%" src="https://maps.google.com/maps?q='+encodeURIComponent(q)+'&z=15&output=embed"></iframe>'}
+if(a&&lnk){a.href=lnk;a.style.display='inline-block'}}
 function applySettings(S){
 function g(k){return S[k]||''}
 if(g('bank_details'))window.__bank=g('bank_details');
+if(g('map_location'))setMap(g('map_location'));
 var bg=document.querySelectorAll('.hero .bg');['hero_1','hero_2','hero_3'].forEach(function(k,i){if(g(k)&&bg[i])bg[i].style.backgroundImage="url('"+IMG(g(k),1600)+"')"});
 var ai=document.querySelectorAll('#about .ph img');['about_photo_1','about_photo_2'].forEach(function(k,i){if(g(k)&&ai[i])ai[i].src=IMG(g(k),700)});
 if(g('about_text')){var p=document.querySelector('#about .rv p');if(p)p.textContent=g('about_text')}
