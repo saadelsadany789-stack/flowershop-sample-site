@@ -501,7 +501,7 @@ var ai=document.querySelectorAll('#about .ph img');['about_photo_1','about_photo
 if(g('about_text')){var p=document.querySelector('#about .rv p');if(p)p.textContent=g('about_text')}
 var cs=document.querySelectorAll('#contact .info p span');
 if(g('address')&&cs[0])cs[0].textContent=g('address');if(g('phone')&&cs[1])cs[1].textContent=g('phone');if(g('email')&&cs[2])cs[2].textContent=g('email');if(g('hours')&&cs[3])cs[3].textContent=g('hours');
-var tb=document.querySelectorAll('.top .wrap span');if(tb.length>1){if(g('address')||g('hours'))tb[0].textContent='📍 '+(g('address')||'')+'  |  🕘 '+(g('hours')||'');if(g('phone'))tb[1].textContent='📞 '+g('phone')}
+var tb=document.querySelectorAll('.top .wrap span');if(tb.length>1){if(g('address')||g('hours'))tb[0].textContent='📍 '+(g('address')||'تبوك، المملكة العربية السعودية')+'  |  🕘 '+(g('hours')||'يوميًا 9 ص - 11 م');if(g('phone'))tb[1].textContent='📞 '+g('phone')}
 if(g('whatsapp')&&!SHOP.whatsapp){SHOP.whatsapp=g('whatsapp').replace(/\D/g,'')}
 setWa();
 if(g('shop_name'))SHOP.name=g('shop_name');
