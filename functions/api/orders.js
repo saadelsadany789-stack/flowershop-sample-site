@@ -15,7 +15,7 @@ export async function onRequestPost({ request, env }) {
   const list = await read(env);
   const o = list.find((x) => x.id === j.id);
   if (!o) return json({ error: 'not found' }, 404);
-  if (j.status) { o.status = j.status; o.cancel_reason = j.status === 'cancelled' ? String(j.reason || '').slice(0, 120) : ''; }
+  if (j.status) { o.status = j.status; o.cancel_reason = j.status === 'cancelled' ? String(j.reason || '').slice(0, 120) : ''; o.cancelled_by = j.status === 'cancelled' ? 'owner' : ''; }
   if (j.paystatus) o.paystatus = j.paystatus;
   await env.SHOP_KV.put('orders', JSON.stringify(list));
   return json({ ok: true });
